@@ -9,6 +9,9 @@ on:
       - 'README.md'
       - 'helm/**'
 
+permissions:
+  contents: write
+
 jobs:
 
   build:
