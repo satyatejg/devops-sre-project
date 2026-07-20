@@ -30,5 +30,19 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
+          file: ./Dockerfile
           push: true
-          tags: fedsatya/end-to-end-devops-project:v1
+          tags: ${{ secrets.DOCKER_USERNAME }}/end-to-end-devops-project:${{ github.sha }}
+
+      - name: Update Helm values.yaml
+        run: |
+          sed -i "s|tag:.*|tag: \"${{ github.sha }}\"|" helm/end-to-end-devops-chart/values.yaml
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add helm/end-to-end-devops-chart/values.yaml
+          git commit -m "Update image tag to ${{ github.sha }}" || echo "No changes to commit"
+          git push origin HEAD:${{ github.ref_name }}
+
