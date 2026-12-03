@@ -36,7 +36,7 @@ app.get('/', (req, res) => {
 
 app.get("/api/info", (req, res) => {
     res.json({
-        application: "End to end devops project",
+        application: "SafeAI DevOps Assessment",
         version: "1.0.0",
         status: "running"
     });
@@ -50,7 +50,33 @@ app.get("/health", (req, res) => {
     });
 });
 
-app.listen(PORT, () => {
-    console.log(`Listening on port ${PORT}`);
-});
+
+
+// Start server only when executed directly
+if (require.main === module) {
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Application running on port ${PORT}`);
+  });
+
+  // Graceful shutdown
+  const shutdown = () => {
+    console.log("Shutdown signal received");
+
+    server.close(() => {
+      console.log("Server closed gracefully");
+      process.exit(0);
+    });
+
+    setTimeout(() => {
+      console.error("Graceful shutdown timed out");
+      process.exit(1);
+    }, 10000).unref();
+  };
+
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+}
+
+module.exports = app;
+
 
